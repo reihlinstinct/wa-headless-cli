@@ -14,7 +14,7 @@ WhatsApp Web protocol): no Chrome, no native modules.
 
 ```sh
 podman build -t wa-headless .
-podman run --rm -it -v wa-auth:/app/auth -v wa-run:/app/run wa-headless
+podman run --rm -it -v wa-auth:/app/auth -v wa-run:/app/run wa-headless listen
 ```
 
 Scan the terminal QR: WhatsApp > Settings > Linked devices > Link a device.
@@ -24,9 +24,21 @@ The session persists in the `wa-auth` volume; later runs need no QR.
 
 ```sh
 npm ci
-node cli.js listen                       # pair + listen
-node cli.js send 9725XXXXXXX@s.whatsapp.net "hello"
+node src/cli.js listen                       # pair + listen
+node src/cli.js send '<jid>' "hello"
 ```
+
+The container starts `node src/cli.js`; its default argument is `listen`.
+The bare-metal entry point is `node src/cli.js`. The CLI prints this usage
+for an unrecognized command:
+
+```text
+usage: cli.js [listen] | send <jid> <text>
+```
+
+To run the same `send` subcommand in the container, use `wa-headless send
+<jid> <text>` after the existing `podman run` options and volume mounts. Only
+send to a recipient you intended.
 
 ## Features
 
